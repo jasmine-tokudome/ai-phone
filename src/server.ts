@@ -1,7 +1,12 @@
 import net from "node:net";
 import { pathToFileURL } from "node:url";
 import { FrameParser, MessageType, encodeFrame, formatUuid } from "./protocol.js";
-import { FRAME_MS, buildFixedAudio, splitIntoFrames } from "./fixedAudio.js";
+import {
+  DEFAULT_FIXED_AUDIO_REPEAT,
+  FRAME_MS,
+  buildFixedAudio,
+  splitIntoFrames,
+} from "./fixedAudio.js";
 
 export interface Logger {
   info: (msg: string) => void;
@@ -36,8 +41,11 @@ async function sendPacedAudio(
   log.info(`fixed audio sent: ${pcm.length} bytes in ${frames.length} frames`);
 }
 
-export function createAudioSocketServer(log: Logger = defaultLogger): net.Server {
-  const fixedAudio = buildFixedAudio();
+export function createAudioSocketServer(
+  log: Logger = defaultLogger,
+  fixedAudioRepeat: number = DEFAULT_FIXED_AUDIO_REPEAT,
+): net.Server {
+  const fixedAudio = buildFixedAudio(fixedAudioRepeat);
 
   return net.createServer((socket) => {
     const remote = `${socket.remoteAddress}:${socket.remotePort}`;
@@ -104,9 +112,10 @@ export function createAudioSocketServer(log: Logger = defaultLogger): net.Server
 function main(): void {
   const port = Number(process.env.AUDIOSOCKET_PORT ?? 9092);
   const host = process.env.AUDIOSOCKET_HOST ?? "0.0.0.0";
-  const server = createAudioSocketServer();
+  const repeat = Number(process.env.FIXED_AUDIO_REPEAT ?? DEFAULT_FIXED_AUDIO_REPEAT);
+  const server = createAudioSocketServer(defaultLogger, repeat);
   server.listen(port, host, () => {
-    defaultLogger.info(`listening on ${host}:${port}`);
+    defaultLogger.info(`listening on ${host}:${port} (fixed audio repeat=${repeat})`);
   });
 }
 

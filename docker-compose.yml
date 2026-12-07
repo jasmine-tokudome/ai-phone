@@ -4,24 +4,28 @@ services:
     environment:
       AUDIOSOCKET_HOST: "0.0.0.0"
       AUDIOSOCKET_PORT: "9092"
-    # Published so the server can also be reached / debugged from the host.
+      FIXED_AUDIO_REPEAT: ${FIXED_AUDIO_REPEAT:-5}
+    # Published on localhost only, for debugging from the host.
     ports:
-      - "9092:9092"
+      - "127.0.0.1:9092:9092"
     restart: unless-stopped
 
   asterisk:
-    image: andrius/asterisk:latest
+    build: ./asterisk
     depends_on:
       - app
     environment:
-      # Set in .env (see .env.example). Used for the softphone password.
-      SIP_PASSWORD: ${SIP_PASSWORD:-changeme}
+      # Set in .env (see .env.example).
+      SIP_PASSWORD: ${SIP_PASSWORD:?Set SIP_PASSWORD in .env (cp .env.example .env)}
+      HOST_LAN_IP: ${HOST_LAN_IP:-}
     entrypoint: ["/bin/sh", "/entrypoint.sh"]
     volumes:
       - ./asterisk/extensions.conf:/etc/asterisk/extensions.conf:ro
+      - ./asterisk/modules.conf:/etc/asterisk/modules.conf:ro
+      - ./asterisk/rtp.conf:/etc/asterisk/rtp.conf:ro
       - ./asterisk/pjsip.conf.template:/etc/asterisk-templates/pjsip.conf:ro
       - ./asterisk/entrypoint.sh:/entrypoint.sh:ro
     ports:
-      - "5060:5060/udp"        # SIP signalling
-      - "10000-10099:10000-10099/udp"  # RTP media
+      - "5060:5060/udp"                 # SIP signalling (LAN)
+      - "10000-10099:10000-10099/udp"   # RTP media, matches asterisk/rtp.conf
     restart: unless-stopped
