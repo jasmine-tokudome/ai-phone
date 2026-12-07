@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    environment:
+      AUDIOSOCKET_HOST: "0.0.0.0"
+      AUDIOSOCKET_PORT: "9092"
+    # Published so the server can also be reached / debugged from the host.
+    ports:
+      - "9092:9092"
+    restart: unless-stopped
+
+  asterisk:
+    image: andrius/asterisk:latest
+    depends_on:
+      - app
+    environment:
+      # Set in .env (see .env.example). Used for the softphone password.
+      SIP_PASSWORD: ${SIP_PASSWORD:-changeme}
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    volumes:
+      - ./asterisk/extensions.conf:/etc/asterisk/extensions.conf:ro
+      - ./asterisk/pjsip.conf.template:/etc/asterisk-templates/pjsip.conf:ro
+      - ./asterisk/entrypoint.sh:/entrypoint.sh:ro
+    ports:
+      - "5060:5060/udp"        # SIP signalling
+      - "10000-10099:10000-10099/udp"  # RTP media
+    restart: unless-stopped

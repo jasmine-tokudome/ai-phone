@@ -1,0 +1,28 @@
+# Softphone endpoint for extension 1000 (PJSIP).
+# __SIP_PASSWORD__ is replaced from the SIP_PASSWORD environment variable
+# by asterisk/entrypoint.sh when the container starts (see .env.example).
+
+[transport-udp]
+type=transport
+protocol=udp
+bind=0.0.0.0
+
+[1000]
+type=endpoint
+context=default
+disallow=all
+allow=ulaw,alaw
+auth=1000-auth
+aors=1000
+direct_media=no
+
+[1000-auth]
+type=auth
+auth_type=userpass
+username=1000
+password=__SIP_PASSWORD__
+
+[1000]
+type=aor
+max_contacts=5
+remove_existing=yes
