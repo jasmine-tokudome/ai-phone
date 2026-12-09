@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # 1) TypeScript: typecheck, unit tests, AudioSocket integration check
+  node:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run integration
+
+  # 2) Docker: build both images, start them, place a real SIP call to 1000
+  call:
+    runs-on: ubuntu-24.04
+    needs: node
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create .env for CI (random password, runner IP as "LAN IP")
+        run: |
+          HOST_IP=$(hostname -I | awk '{print $1}')
+          echo "HOST_IP=$HOST_IP" >> "$GITHUB_ENV"
+          {
+            echo "SIP_PASSWORD=ci-$(openssl rand -hex 8)"
+            echo "HOST_LAN_IP=$HOST_IP"
+          } > .env
+          grep -v SIP_PASSWORD .env
+
+      - name: Build and start
+        run: docker compose up -d --build
+
+      - name: Wait for Asterisk
+        run: |
+          for i in $(seq 1 30); do
+            if docker compose exec -T asterisk asterisk -rx "core waitfullybooted" 2>/dev/null | grep -q "fully booted"; then
+              echo "Asterisk is up"; exit 0
+            fi
+            sleep 2
+          done
+          echo "Asterisk did not start"; exit 1
+
+      - name: AudioSocket modules are loaded
+        run: |
+          docker compose exec -T asterisk asterisk -rx "module show like audiosocket" | tee modules.txt
+          test "$(grep -c Running modules.txt)" -ge 3
+
+      - name: Install sipp
+        run: sudo apt-get update && sudo apt-get install -y sip-tester
+
+      - name: Call 1000 and check the fixed audio round trip
+        run: |
+          set -a; . ./.env; set +a
+          sipp "$HOST_IP:5060" -sf test/sip/call-1000.xml -s 1000 \
+            -au 1000 -ap "$SIP_PASSWORD" \
+            -i "$HOST_IP" -p 5070 -mi "$HOST_IP" \
+            -min_rtp_port 6000 -max_rtp_port 6001 -rtp_echo \
+            -m 1 -timeout 30s -nostdin -trace_err
+          sleep 2
+          docker compose logs app | tee app.log
+          grep -q "fixed audio sent: 48000 bytes in 150 frames" app.log
+          grep -Eq "audioBytesReceived=[1-9]" app.log
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker compose logs --no-color
+          cat *_errors.log 2>/dev/null || true
+
+      - name: Stop
+        if: always()
+        run: docker compose down
