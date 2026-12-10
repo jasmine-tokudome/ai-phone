@@ -1,11 +1,20 @@
-# Softphone endpoint for extension 1000 (PJSIP).
-# __SIP_PASSWORD__ is replaced from the SIP_PASSWORD environment variable
-# by asterisk/entrypoint.sh when the container starts (see .env.example).
+; Softphone endpoint for extension 1000 (PJSIP).
+; Placeholders are filled in by asterisk/entrypoint.sh from .env:
+;   __SIP_PASSWORD__  <- SIP_PASSWORD
+;   __HOST_LAN_IP__   <- HOST_LAN_IP (LAN IP of the machine running Docker)
+; Lines containing __HOST_LAN_IP__ are removed when HOST_LAN_IP is empty.
 
 [transport-udp]
 type=transport
 protocol=udp
-bind=0.0.0.0
+bind=0.0.0.0:5060
+; Asterisk runs inside a Docker bridge network. Tell it the address the
+; softphone can actually reach, so SIP Contact/Via and the SDP (where the
+; phone should send RTP) carry the host's LAN IP, not the container IP.
+local_net=172.16.0.0/12
+local_net=127.0.0.0/8
+external_signaling_address=__HOST_LAN_IP__
+external_media_address=__HOST_LAN_IP__
 
 [1000]
 type=endpoint
@@ -15,6 +24,10 @@ allow=ulaw,alaw
 auth=1000-auth
 aors=1000
 direct_media=no
+; NAT friendliness (Docker port forwarding changes source addresses).
+rtp_symmetric=yes
+force_rport=yes
+rewrite_contact=yes
 
 [1000-auth]
 type=auth
