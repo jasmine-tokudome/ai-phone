@@ -1,5 +1,7 @@
 # AI電話 v1 ― 第1段階（接続だけを通す）
 
+[![CI](https://github.com/jasmine-tokudome/ai-phone/actions/workflows/ci.yml/badge.svg)](https://github.com/jasmine-tokudome/ai-phone/actions/workflows/ci.yml)
+
 ## 目的
 
 自作のAI電話エージェントの土台として、商用の音声AI基盤を使わず、
