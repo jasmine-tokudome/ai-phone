@@ -48,6 +48,7 @@ npm start            # 9092番ポートで待ち受け（AUDIOSOCKET_PORTで変�
 ```sh
 npm test             # フレームパーサのテスト
 npm run integration  # 疑似クライアントでサーバーとの往復を確認
+npm run check        # 上の2つと型チェックをまとめて実行（CIと同じ内容）
 ```
 
 ### Asterisk込みで動かす（Docker、本人のMac側）
