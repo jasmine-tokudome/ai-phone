@@ -38,7 +38,8 @@ Asterisk + AudioSocket + 自作のTypeScriptサーバーで「電話がつなが
 ### サーバーだけを手元で動かす（Dockerなし）
 
 ```sh
-npm install
+nvm use              # .nvmrc の Node 24 に切り替え（nvm を使っている場合）
+npm ci               # package-lock.json どおりに依存を入れる
 npm run build
 npm start            # 9092番ポートで待ち受け（AUDIOSOCKET_PORTで変更可）
 ```
