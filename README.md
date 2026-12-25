@@ -162,6 +162,8 @@ src/fixedAudio.ts      固定音声PCMの生成と20msフレーム分割
 src/server.ts          AudioSocket TCPサーバー
 test/protocol.test.ts  パーサのプロパティテスト的検証
 test/fixedAudio.test.ts 固定音声の長さ・繰り返しの検証
+test/sip/call-1000.xml CIの通話試験で使うsippのシナリオ（認証つきで1000へ発信）
+.github/workflows/ci.yml CI（テスト、Dockerビルド、sippでの通話試験）
 scripts/integration-check.mjs  疑似クライアントによる統合確認
 asterisk/              Dockerfile（Asterisk 20）、pjsip.conf テンプレート、
                        extensions.conf、modules.conf、rtp.conf、起動スクリプト
