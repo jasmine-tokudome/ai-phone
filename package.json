@@ -2,7 +2,7 @@
   "description": "AI phone portfolio v1, stage 1: Asterisk + AudioSocket server in TypeScript (connection only, fixed audio reply)",
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "typescript": "^5.9.0",
+    "typescript": "^7.1.2",
     "vitest": "^3.2.0"
   },
   "engines": {
