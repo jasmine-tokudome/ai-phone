@@ -20,5 +20,6 @@
     "check": "npm run typecheck && npm test && npm run integration"
   },
   "type": "module",
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "license": "MIT"
 }

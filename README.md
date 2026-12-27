@@ -169,3 +169,7 @@ asterisk/              Dockerfile（Asterisk 20）、pjsip.conf テンプレー�
                        extensions.conf、modules.conf、rtp.conf、起動スクリプト
 docker-compose.yml     Asterisk + サーバー
 ```
+
+## ライセンス
+
+[MIT License](LICENSE)
