@@ -1,18 +1,42 @@
+# Dependency updates (see issue #13).
+# - Minor and patch updates are grouped into one PR per ecosystem.
+# - Major updates of the runtime and toolchain (Node, Ubuntu/Asterisk,
+#   TypeScript, vitest, @types/node) are ignored here. They change behaviour
+#   or must match the Node version we run, so they are planned in an issue.
+# - GitHub Actions majors are allowed: CI itself verifies them.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: docker
     directory: /asterisk
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "ubuntu"
+        update-types: ["version-update:semver-major"]
